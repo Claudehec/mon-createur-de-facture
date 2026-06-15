@@ -1,0 +1,22 @@
+import type { Metadata } from 'next';
+import './globals.css';
+
+export const metadata: Metadata = {
+  title: 'InvoiceSaaS - Facturation Automatique',
+  description: 'Plateforme SaaS pour cabinets comptables',
+  icons: { icon: '/favicon.ico' },
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="fr" className="dark">
+      <body className="bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+        {children}
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  password      String
+  firstName     String
+  lastName      String
+  company       String?
+  phone         String?
+  role          Role     @default(COMPTABLE)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  clients       Client[]
+  invoices      Invoice[]
+}
+
+model Client {
+  id              String   @id @default(cuid())
+  name            String
+  companyName     String?
+  address         String?
+  city            String?
+  country         String   @default("Côte d'Ivoire")
+  phone           String?
+  email           String?
+  taxNumber       String?
+  rccm            String?
+  nif             String?
+  sector          String?
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  invoices        Invoice[]
+  createdAt       DateTime @default(now())
+}
+
+model Prestation {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  unitPrice   Float
+  tva         Float    @default(18)
+  category    String?
+  code        String?
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  invoiceItems InvoiceItem[]
+}
+
+model Invoice {
+  id          String      @id @default(cuid())
+  number      String      @unique
+  date        DateTime    @default(now())
+  clientId    String
+  client      Client      @relation(fields: [clientId], references: [id])
+  userId      String
+  user        User        @relation(fields: [userId], references: [id])
+  status      InvoiceStatus @default(DRAFT)
+  subtotal    Float
+  tva         Float
+  discount    Float       @default(0)
+  total       Float
+  items       InvoiceItem[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model InvoiceItem {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+  prestationId String?
+  prestation  Prestation? @relation(fields: [prestationId], references: [id])
+  description String
+  quantity    Int      @default(1)
+  unitPrice   Float
+  tva         Float
+}
+
+enum Role {
+  ADMIN
+  COMPTABLE
+  ASSISTANT
+  CLIENT
+}
+
+enum InvoiceStatus {
+  DRAFT
+  SENT
+  PAID
+  OVERDUE
+  CANCELLED
+}
